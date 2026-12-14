@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FC Market Tracker</title>
+<style>
+:root{
+ --bg:#080d17;--panel:#121c2c;--panel2:#1b2940;
+ --text:#f4f6ff;--muted:#91a1bb;--green:#42e6a4;
+ --red:#ff667d;--gold:#e8c879;--border:#293750;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif}
+header{padding:20px;background:#101827;border-bottom:1px solid var(--border)}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--green)}
+header p{font-size:12px;color:var(--muted);margin:7px 0 0}
+nav{display:flex;gap:7px;padding:12px;overflow-x:auto;
+ background:#0d1421;border-bottom:1px solid var(--border)}
+nav button{white-space:nowrap;padding:11px 15px;border-radius:9px;
+ border:1px solid var(--border);background:transparent;color:var(--muted);
+ font-weight:bold}
+nav button.active{background:var(--green);color:#07150f}
+main{max-width:1100px;margin:auto;padding:16px}
+.page{display:none}.page.active{display:block}
+h2{font-size:22px;margin:12px 0 5px}
+.subtitle{color:var(--muted);font-size:13px;margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat,.panel{background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:15px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:20px;margin-top:8px}
+.panel{margin-top:15px}
+.panel h3{margin:0 0 13px;font-size:16px}
+input,select{width:100%;padding:12px;margin:5px 0 10px;
+ background:#0b1422;color:white;border:1px solid var(--border);
+ border-radius:9px;font-size:14px}
+label{font-size:12px;color:var(--muted)}
+.primary{width:100%;padding:13px;border:0;border-radius:9px;
+ background:var(--green);color:#07150f;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.player-card{position:relative;overflow:hidden;border:1px solid #75633b;
+ border-radius:13px;padding:10px 8px 12px;text-align:center;
+ background:linear-gradient(150deg,#574a32,#c5a96c 48%,#594b34);
+ color:#211b12;min-width:0}
+.player-card.silver{background:linear-gradient(150deg,#46546a,#c4d0dc 50%,#526176);border-color:#aab7c6}
+.player-card.special{background:linear-gradient(145deg,#293e6b,#8d75c5 50%,#273858);border-color:#a48bff;color:white}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;
+ font-weight:bold;font-size:12px}
+.rating{font-size:25px;line-height:1.1}
+.position{font-size:11px}
+.card-photo{height:94px;display:flex;align-items:center;justify-content:center;
+ margin:7px auto 5px;font-size:44px;font-weight:900;
+ color:rgba(255,255,255,.85);text-shadow:0 2px 8px #0008;
+ background:radial-gradient(ellipse,rgba(255,255,255,.25),transparent 65%)}
+.card-name{font-weight:900;font-size:13px;min-height:30px;
+ display:flex;align-items:center;justify-content:center}
+.card-divider{height:1px;background:currentColor;opacity:.35;margin:7px 0}
+.card-details{display:grid;grid-template-columns:repeat(3,1fr);
+ gap:3px;font-size:10px;font-weight:bold}
+.card-details span{display:block}
+.card-type{font-size:9px;letter-spacing:1px;margin-top:7px;font-weight:bold}
+.card-footer{margin-top:9px;padding:9px;background:var(--panel);
+ color:var(--text);border-radius:9px;text-align:left}
+.card-price{font-size:14px;font-weight:bold}
+.card-change{font-size:11px;margin-top:4px}
+.green{color:var(--green)}.red{color:var(--red)}
+.muted{color:var(--muted)}
+.section-title{display:flex;justify-content:space-between;align-items:center;
+ gap:8px;margin-bottom:12px}
+.section-title h3{margin:0;font-size:16px}
+.tag{font-size:10px;color:var(--muted);background:var(--panel2);
+ padding:5px 7px;border-radius:6px}
+.empty{font-size:13px;color:var(--muted);padding:10px 0}
+.delete{border:0;background:#492331;color:#ff9baa;
+ padding:8px;border-radius:7px;width:100%;margin-top:8px}
+.club-item{min-width:0}
+.notice{font-size:12px;color:var(--muted);line-height:1.6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:650px){
+ .stats{grid-template-columns:repeat(4,1fr)}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">FC <span>MARKET</span> TRACKER</div>
+ <p>Ultimate Team • PlayStation • FC 27</p>
+</header>
+
+<nav>
+ <button class="active" data-page="home">Kezdőlap</button>
+ <button data-page="market">Market</button>
+ <button data-page="club">My Club</button>
+ <button data-page="profit">Profit</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+ <h2>Market Dashboard</h2>
+ <p class="subtitle">A játékoskártyáid és a piac egy helyen.</p>
+ <div class="stats">
+  <div class="stat"><small>Saját játékosok</small><strong id="homeCount">0</strong></div>
+  <div class="stat"><small>Klubérték</small><strong id="homeValue">0</strong></div>
+  <div class="stat"><small>Emelkedők</small><strong class="green">3</strong></div>
+  <div class="stat"><small>Adatállapot</small><strong>DEMO</strong></div>
+ </div>
+ <div class="panel">
+  <div class="section-title"><h3>⭐ Ajánlott játékosok</h3><span class="tag">TESZT</span></div>
+  <div id="recommendations" class="grid"></div>
+ </div>
+ <div class="panel">
+  <div class="section-title"><h3>📈 Legnagyobb emelkedők</h3><span class="tag">TESZT</span></div>
+  <div id="risers" class="grid"></div>
+ </div>
+ <div class="panel">
+  <div class="section-title"><h3>📉 Legnagyobb csökkenők</h3><span class="tag">TESZT</span></div>
+  <div id="fallers" class="grid"></div>
+ </div>
+</section>
+
+<section id="market" class="page">
+ <h2>Transfer Market</h2>
+ <p class="subtitle">Keresd meg a játékoskártyákat és szűrj ár szerint.</p>
+ <input id="marketSearch" placeholder="Játékos neve...">
+ <select id="priceBand">
+  <option value="all">Mindegy az árkategória</option>
+  <option value="0-10000">0 – 10 000</option>
+  <option value="10000-50000">10 000 – 50 000</option>
+  <option value="50000-100000">50 000 – 100 000</option>
+  <option value="100000-250000">100 000 – 250 000</option>
+  <option value="250000-500000">250 000 – 500 000</option>
+  <option value="500000-1000000">500 000 – 1M</option>
+  <option value="1000000-5000000">1M – 5M</option>
+  <option value="5000000-999999999">5M+</option>
+ </select>
+ <div id="marketList" class="grid"></div>
+</section>
+
+<section id="club" class="page">
+ <h2>My Club</h2>
+ <p class="subtitle">A saját játékoskártyáid gyűjteménye.</p>
+ <div class="stats">
+  <div class="stat"><small>Játékosok</small><strong id="clubCount">0</strong></div>
+  <div class="stat"><small>Klubérték</small><strong id="clubValue">0</strong></div>
+  <div class="stat"><small>Becsült profit</small><strong id="clubProfit">0</strong></div>
+  <div class="stat"><small>Szinkron</small><strong>Manuális</strong></div>
+ </div>
+ <div class="panel">
+  <h3>➕ Új játékos hozzáadása</h3>
+  <label>Játékos neve</label>
+  <input id="newName" placeholder="Pl. Mbappé">
+  <div class="two">
+   <div><label>Értékelés</label><input id="newRating" type="number" placeholder="Pl. 91"></div>
+   <div><label>Pozíció</label><input id="newPosition" placeholder="Pl. ST"></div>
+  </div>
+  <div class="two">
+   <div><label>Vételi ár</label><input id="newBuy" type="number" placeholder="Coin"></div>
+   <div><label>Aktuális ár</label><input id="newPrice" type="number" placeholder="Coin"></div>
+  </div>
+  <label>Kártyatípus</label>
+  <select id="newType">
+   <option value="gold">Gold</option>
+   <option value="silver">Silver</option>
+   <option value="special">Special</option>
+  </select>
+  <button class="primary" onclick="addPlayer()">Hozzáadás a klubhoz</button>
+  <p class="notice">Az automatikus EA-klubszinkron későbbi fejlesztés. Most kézzel veheted fel a játékosaidat.</p>
+ </div>
+ <div class="panel">
+  <div class="section-title"><h3>Saját kártyáim</h3><span class="tag" id="clubTag">0 játékos</span></div>
+  <input id="clubSearch" placeholder="Keresés a klubodban...">
+  <div id="clubList" class="grid"></div>
+ </div>
+</section>
+
+<section id="profit" class="page">
+ <h2>Profit kalkulátor</h2>
+ <p class="subtitle">Számold ki, mennyi coin marad az eladás után.</p>
+ <div class="panel">
+  <label>Vételi ár</label>
+  <input id="buyPrice" type="number" placeholder="Pl. 50000">
+  <label>Eladási ár</label>
+  <input id="sellPrice" type="number" placeholder="Pl. 60000">
+  <button class="primary" onclick="calculateProfit()">Profit kiszámítása</button>
+  <h2 id="profitResult">0 coin</h2>
+  <p class="notice">A számítás 5%-os eladási díjjal kalkulál.</p>
+ </div>
+</section>
+</main>
+
+<script>
+const demoPlayers=[
+ {id:"m1",name:"Kylian Mbappé",rating:91,position:"ST",price:1250000,change:4.2,type:"special",nation:"FRA"},
+ {id:"m2",name:"Erling Haaland",rating:90,position:"ST",price:850000,change:2.1,type:"gold",nation:"NOR"},
+ {id:"m3",name:"Jude Bellingham",rating:90,position:"CAM",price:620000,change:-3.5,type:"special",nation:"ENG"},
+ {id:"m4",name:"Vinícius Jr.",rating:90,position:"LW",price:980000,change:5.8,type:"special",nation:"BRA"},
+ {id:"m5",name:"Virgil van Dijk",rating:89,position:"CB",price:185000,change:-1.8,type:"gold",nation:"NED"},
+ {id:"m6",name:"Mohamed Salah",rating:89,position:"RW",price:210000,change:1.4,type:"gold",nation:"EGY"},
+ {id:"m7",name:"Kevin De Bruyne",rating:88,position:"CM",price:75000,change:-2.2,type:"gold",nation:"BEL"},
+ {id:"m8",name:"Bukayo Saka",rating:88,position:"RW",price:145000,change:3.1,type:"gold",nation:"ENG"}
+];
+
+let club=[];
+try{club=JSON.parse(localStorage.getItem("fcClubCards")||"[]");}
+catch(e){club=[];}
+
+function coins(n){
+ return Math.round(Number(n)||0).toLocaleString("hu-HU")+" coins";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function cardHTML(p,clubMode=false){
+ const type=p.type||"gold";
+ const style=type==="special"?"special":type==="silver"?"silver":"";
+ const change=Number(p.change)||0;
+ const profit=(Number(p.price)||0)*.95-(Number(p.buy)||0);
+ return `
+ <div class="club-item">
+  <div class="player-card ${style}">
+   <div class="card-top">
+    <div><div class="rating">${escapeHTML(p.rating||"??")}</div>
+    <div class="position">${escapeHTML(p.position||"POS")}</div></div>
+    <div>${escapeHTML(p.nation||"FC")}<br>UT</div>
+   </div>
+   <div class="card-photo">${escapeHTML(initials(p.name))}</div>
+   <div class="card-name">${escapeHTML(p.name)}</div>
+   <div class="card-divider"></div>
+   <div class="card-details">
+    <div><span>${p.rating||"--"}</span> PAC</div>
+    <div><span>${p.rating||"--"}</span> SHO</div>
+    <div><span>${p.rating||"--"}</span> PAS</div>
+    <div><span>${p.rating||"--"}</span> DRI</div>
+    <div><span>${p.rating||"--"}</span> DEF</div>
+    <div><span>${p.rating||"--"}</span> PHY</div>
+   </div>
+   <div class="card-type">${type==="special"?"SPECIAL":type.toUpperCase()} CARD</div>
+  </div>
+  <div class="card-footer">
+   <div class="card-price">${coins(p.price)}</div>
+   ${clubMode?`
+    <div class="card-change ${profit>=0?"green":"red"}">Profit: ${coins(profit)}</div>
+    <div class="card-change muted">Vétel: ${coins(p.buy)}</div>
+    <button class="delete" onclick="removePlayer('${escapeHTML(p.id)}')">Eltávolítás</button>
+   `:`
+    <div class="card-change ${change>=0?"green":"red"}">${change>0?"+":""}${change}% • tesztadat</div>
+   `}
+  </div>
+ </div>`;
+}
+function initials(name){
+ return String(name||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+}
+function renderHome(){
+ document.getElementById("recommendations").innerHTML=
+ demoPlayers.slice(0,4).map(p=>cardHTML(p)).join("");
+ document.getElementById("risers").innerHTML=
+ [...demoPlayers].filter(p=>p.change>0).sort((a,b)=>b.change-a.change)
+ .slice(0,4).map(p=>cardHTML(p)).join("");
+ document.getElementById("fallers").innerHTML=
+ [...demoPlayers].filter(p=>p.change<0).sort((a,b)=>a.change-b.change)
+ .slice(0,4).map(p=>cardHTML(p)).join("");
+}
+function renderMarket(){
+ const q=document.getElementById("marketSearch").value.toLowerCase();
+ const band=document.getElementById("priceBand").value;
+ const [min,max]=band==="all"?[0,Infinity]:band.split("-").map(Number);
+ const list=demoPlayers.filter(p=>
+ p.name.toLowerCase().includes(q)&&p.price>=min&&p.price<=max);
+ document.getElementById("marketList").innerHTML=
+ list.length?list.map(p=>cardHTML(p)).join():'<p class="empty">Nincs találat.</p>';
+}
+function saveClub(){
+ localStorage.setItem("fcClubCards",JSON.stringify(club));
+ renderClub();
+}
+function addPlayer(){
+ const name=document.getElementById("newName").value.trim();
+ const rating=Number(document.getElementById("newRating").value)||0;
+ const position=document.getElementById("newPosition").value.trim();
+ const buy=Number(document.getElementById("newBuy").value)||0;
+ const price=Number(document.getElementById("newPrice").value)||0;
+ const type=document.getElementById("newType").value;
+ if(!name){alert("Írd be a játékos nevét!");return;}
+ if(buy<0||price<0){alert("Az ár nem lehet negatív.");return;}
+ club.push({id:String(Date.now())+Math.random().toString(16).slice(2),
+ name,rating,position,buy,price,type});
+ ["newName","newRating","newPosition","newBuy","newPrice"].forEach(id=>{
+ document.getElementById(id).value="";
+ });
+ saveClub();
+}
+function removePlayer(id){
+ club=club.filter(p=>p.id!==id);
+ saveClub();
+}
+function renderClub(){
+ const q=document.getElementById("clubSearch").value.toLowerCase();
+ const total=club.reduce((s,p)=>s+(Number(p.price)||0),0);
+ const profit=club.reduce((s,p)=>s+(Number(p.price)||0)*.95-(Number(p.buy)||0),0);
+ document.getElementById("clubCount").textContent=club.length;
+ document.getElementById("clubValue").textContent=coins(total);
+ document.getElementById("clubProfit").textContent=coins(profit);
+ document.getElementById("homeCount").textContent=club.length;
+ document.getElementById("homeValue").textContent=coins(total);
+ document.getElementById("clubTag").textContent=club.length+" játékos";
+ const list=club.filter(p=>p.name.toLowerCase().includes(q));
+ document.getElementById("clubList").innerHTML=
+ list.length?list.map(p=>cardHTML(p,true)).join():
+ '<p class="empty">Még nincs játékosod. Adj hozzá egyet fent!</p>';
+}
+function calculateProfit(){
+ const buy=Number(document.getElementById("buyPrice").value)||0;
+ const sell=Number(document.getElementById("sellPrice").value)||0;
+ const result=Math.round(sell*.95-buy);
+ const el=document.getElementById("profitResult");
+ el.textContent=(result>0?"+":"")+coins(result);
+ el.className=result>=0?"green":"red";
+}
+document.querySelectorAll("nav button").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(btn.dataset.page).classList.add("active");
+ });
+});
+document.getElementById("marketSearch").addEventListener("input",renderMarket);
+document.getElementById("priceBand").addEventListener("change",renderMarket);
+document.getElementById("clubSearch").addEventListener("input",renderClub);
+renderHome();
+renderMarket();
+renderClub();
+</script>
+</body>
+</html>

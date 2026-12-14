@@ -1,0 +1,29 @@
+
+{
+  "sources": [
+    {
+      "id": "ea",
+      "name": "EA",
+      "type": "player_database",
+      "enabled": true
+    },
+    {
+      "id": "futbin",
+      "name": "FUTBIN",
+      "type": "ultimate_team_database",
+      "enabled": true
+    },
+    {
+      "id": "futgg",
+      "name": "FUT.GG",
+      "type": "ultimate_team_database",
+      "enabled": true
+    },
+    {
+      "id": "futwiz",
+      "name": "FUTWIZ",
+      "type": "ultimate_team_database",
+      "enabled": true
+    }
+  ]
+}
